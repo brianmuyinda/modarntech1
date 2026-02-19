@@ -18,9 +18,10 @@ import type { Post } from "@/lib/types"
 
 interface PostEditorProps {
   initialData?: Partial<Post>
+  authorId?: string
 }
 
-export function PostEditor({ initialData }: PostEditorProps) {
+export function PostEditor({ initialData, authorId }: PostEditorProps) {
   const router = useRouter()
   const isEditing = !!initialData?.id
   const [loading, setLoading] = useState(false)
@@ -61,6 +62,7 @@ export function PostEditor({ initialData }: PostEditorProps) {
       seo_title: seoTitle || null,
       seo_description: seoDescription || null,
       status,
+      ...(authorId && !isEditing ? { author_id: authorId } : {}),
     }
 
     const result = isEditing
@@ -117,7 +119,7 @@ export function PostEditor({ initialData }: PostEditorProps) {
                   </TabsContent>
 
                   <TabsContent value="preview" className="m-0">
-                    <div className="prose prose-invert min-h-[500px] max-w-none prose-headings:text-foreground prose-p:text-muted-foreground prose-a:text-primary prose-strong:text-foreground prose-code:bg-secondary prose-code:rounded-md prose-code:px-1 prose-code:text-foreground">
+                    <div className="prose-adaptive min-h-[500px] max-w-none">
                       {content ? (
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
                       ) : (

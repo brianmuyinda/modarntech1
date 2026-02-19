@@ -3,6 +3,8 @@
 import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 
+const ADMIN_EMAIL = "muyindabrian10@gmail.com"
+
 export async function login(email: string, password: string): Promise<{ error?: string }> {
   const supabase = await createClient()
   if (!supabase) return { error: "Database not connected. Please configure Supabase." }
@@ -10,7 +12,31 @@ export async function login(email: string, password: string): Promise<{ error?: 
   const { error } = await supabase.auth.signInWithPassword({ email, password })
   if (error) return { error: error.message }
 
+  // Auto-promote admin email
+  if (email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+    await supabase.rpc("promote_to_admin", { user_email: email.toLowerCase() })
+  }
+
   redirect("/cms")
+}
+
+export async function signUp(email: string, password: string): Promise<{ error?: string; success?: boolean }> {
+  const supabase = await createClient()
+  if (!supabase) return { error: "Database not connected. Please configure Supabase." }
+
+  const { error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}/auth/callback`,
+      data: {
+        full_name: email.split("@")[0],
+      },
+    },
+  })
+
+  if (error) return { error: error.message }
+  return { success: true }
 }
 
 export async function logout(): Promise<void> {

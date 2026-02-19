@@ -108,6 +108,43 @@ export async function getRecentPosts(): Promise<{ id: string; title: string; sta
   return data.map((p) => ({ ...p, views: 0 }))
 }
 
+export interface ReferrerStat {
+  referrer: string
+  visits: number
+}
+
+export async function getReferrerStats(): Promise<ReferrerStat[]> {
+  const supabase = await createClient()
+
+  if (!supabase) {
+    return [
+      { referrer: "Google", visits: 450 },
+      { referrer: "Twitter", visits: 230 },
+      { referrer: "Direct", visits: 180 },
+      { referrer: "GitHub", visits: 120 },
+      { referrer: "LinkedIn", visits: 90 },
+    ]
+  }
+
+  const { data, error } = await supabase
+    .from("post_views")
+    .select("referrer")
+    .limit(5000)
+
+  if (error || !data) return []
+
+  const refCounts: Record<string, number> = {}
+  data.forEach((v) => {
+    const ref = v.referrer || "Direct"
+    refCounts[ref] = (refCounts[ref] || 0) + 1
+  })
+
+  return Object.entries(refCounts)
+    .map(([referrer, visits]) => ({ referrer, visits }))
+    .sort((a, b) => b.visits - a.visits)
+    .slice(0, 10)
+}
+
 export async function getSubscriberGrowth(days: number = 30): Promise<ViewsOverTime[]> {
   const supabase = await createClient()
 

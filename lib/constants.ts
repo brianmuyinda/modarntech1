@@ -4,10 +4,10 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://modantech.c
 
 export const CONTACT_INFO = {
   email: "info@modantech.com",
-  phone: "+256 700 000 000",
-  altPhone: "+256 780 000 000",
+  phone: "+256 757 638 037",
+  altPhone: "+256 757 638 037",
   location: "Jinja, Uganda",
-  address: "Plot 12, Main Street, Jinja",
+  address: "Jinja, Uganda",
 }
 
 export const SOCIAL_LINKS = {
